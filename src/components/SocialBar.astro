@@ -51,7 +51,7 @@ import {SOCIAL_BAR_URL} from '../lib/social-bar.mjs';
   if(matchMedia('print').matches){showMessage('Advertising remains off while printing.');return;}
   loaded=true;
   // The exact publisher-supplied script is appended directly before </body>
-  // only after approval, adult selection and a separate voluntary choice.
+  // only after adult selection and a separate voluntary choice.
   const ad=document.createElement('script');
   ad.setAttribute('data-cfasync','false');
   ad.src=panel.dataset.adSrc;
