@@ -107,10 +107,10 @@ jobs:
           PUBLIC_INDEXABLE: 'false'
           PUBLIC_SITE_URL: https://math-works.pages.dev
         run: npm run build
-      - name: Verify advertising off by default and scope policy
+      - name: Verify default production advertising scope without custom variables
         run: |
           node --test tests/social-bar.test.mjs
-          node scripts/qa-social-bar-built.mjs
+          node scripts/qa-social-bar-built.mjs --approved
       - name: Inspect all 64 HTML pages, 64 canonical sitemap URLs, OG and topic-specific metadata
         run: node scripts/qa-r107-index-built.mjs
       - name: Audit all 64 pages for broken internal links, fragments and orphan pages
@@ -123,14 +123,14 @@ jobs:
         run: node --experimental-strip-types scripts/qa-r112-audit-built.mjs
       - name: Record reproducible mobile Chrome FCP/LCP/CLS lab metrics (not CrUX)
         run: node scripts/qa-r108-lab-speed.mjs
-      - name: Build explicit approved ad mode and test with a mocked provider
+      - name: Verify adult opt-in with a mocked provider
+        run: node scripts/qa-social-bar-browser.mjs
+      - name: Build preview and verify no advertising integration
         env:
-          CF_PAGES_BRANCH: main
-          ADSTERRA_SOCIAL_BAR_APPROVED: 'true'
+          CF_PAGES_BRANCH: preview
         run: |
           npm run build
-          node scripts/qa-social-bar-built.mjs --approved
-          node scripts/qa-social-bar-browser.mjs
+          node scripts/qa-social-bar-built.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
