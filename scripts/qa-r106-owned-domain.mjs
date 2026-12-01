@@ -1,5 +1,6 @@
 /** R109 actual owned-domain read-only release gate; checks 64 canonical URLs and legacy 301s. */
 import assert from 'node:assert/strict';
+import {robotsAllows,globalHeaderBlocked,headerRestricted,metaRestricted} from './r115-crawler-rules.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const sha=process.env.GITHUB_SHA;
 assert.match(sha,/^[0-9a-f]{40}$/,'Pin the expected main commit SHA');
@@ -9,7 +10,7 @@ const result={domain:base,sha,verified:[],warnings:[],status:'NOT_RUN'};
 const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function get(url){
  const r=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
- return {status:r.status,text:await r.text(),url:r.url};
+ return {status:r.status,text:await r.text(),url:r.url,contentType:r.headers.get('content-type')||'',xRobots:r.headers.get('x-robots-tag')||'',mitigated:r.headers.get('cf-mitigated')||''};
 }
 const meta=(html,name)=>{
  const tag=html.match(new RegExp('<meta\\s+name="'+name+'"[^>]*>','i'))?.[0]||'';
@@ -54,15 +55,15 @@ async function verify(){
   else assert.ok(r.text.includes('href="https://mathworksheetstudio.com/'+route.slug+'/"'),'Canonical '+route.slug);
  }}));
  result.verified.push('51 core tools, 2 promoted generators and 2 legacy subject 301s; SHA verified');
- const [home,contact,privacy,robots,sitemap,preview]=await Promise.all([
+ const [home,contact,privacy,robots,sitemap,llms]=await Promise.all([
   get(base+'/'),get(base+'/contact/'),get(base+'/privacy/'),
-  get(base+'/robots.txt'),get(base+'/sitemap.xml'),get('https://math-works.pages.dev/')
+  get(base+'/robots.txt'),get(base+'/sitemap.xml'),get(base+'/llms.txt')
  ]);
- for(const [name,r] of Object.entries({home,contact,privacy,preview})){
+ for(const [name,r] of Object.entries({home,contact,privacy})){
   assert.equal(r.status,200,name+' HTTP');
   assert.equal(meta(r.text,'math-works-build-sha'),sha,name+' SHA mismatch');
   assert.equal(meta(r.text,'robots'),'index,follow,max-image-preview:large',name+' public SEO');
-  const path=name==='home'||name==='preview'?'/':name==='contact'?'/contact/':'/privacy/';
+  const path=name==='home'?'/':name==='contact'?'/contact/':'/privacy/';
   assert.ok(r.text.includes('href="https://mathworksheetstudio.com'+path+'"'),name+' owned canonical');
  }
  assert.ok(hasContactAddress(contact.text),'Live Contact email absent or wrongly Cloudflare-obfuscated');
@@ -77,6 +78,74 @@ async function verify(){
  for(const slug of ['algebra-general-worksheets','geometry-general-worksheets'])
   assert.ok(!sitemapUrls.includes(base+'/'+slug+'/'),'HOLD sitemap leak '+slug);
  assert.match(robots.text,/Sitemap: https:\/\/mathworksheetstudio\.com\/sitemap\.xml/);
+ // R115: inspect the served files, not just their repository copies.
+ const expectedPaths=['/','/about/','/contact/','/privacy/','/terms/','/worksheets/',
+  '/arithmetic/','/fractions/','/algebra/','/geometry/','/data-statistics/',
+  '/word-problems-worksheets/','/worksheets-by-grade/',
+  ...routes.filter(r=>r.type!=='HOLD').map(r=>'/'+r.slug+'/')];
+ assert.equal(expectedPaths.length,64);
+ assert.deepEqual(new Set(sitemapUrls),new Set(expectedPaths.map(p=>base+p)),'Live sitemap membership must match the 64 approved pages');
+ assert.equal(llms.status,200,'Live llms.txt HTTP');
+ assert.match(llms.contentType,/^text\/plain\b/i,'llms.txt must be served as plain text');
+ assert.equal(llms.text.replace(/\r\n/g,'\n').trim(),readFileSync(new URL('../public/llms.txt',import.meta.url),'utf8').replace(/\r\n/g,'\n').trim(),'Live llms.txt must match the deployed main file');
+ const llmsLinks=[...llms.text.matchAll(/^\s*-\s+\[[^\]]+\]\((https:\/\/[^)\s]+)\)/gm)].map(m=>m[1]);
+ assert.equal(llmsLinks.length,65);
+ assert.equal(new Set(llmsLinks).size,65);
+ assert.deepEqual(new Set(llmsLinks.filter(u=>u.startsWith(base+'/'))),new Set(sitemapUrls),'Live llms.txt and sitemap coverage');
+ result.verified.push('Live plain-text llms.txt: 64 canonical site links plus the source repository');
+ // Generic HTTP directives are checked independently of any agent-specific directives.
+
+ let k=0;
+ result.httpIndexability=[];
+ await Promise.all(Array.from({length:4},async()=>{while(k<expectedPaths.length){
+  const path=expectedPaths[k++],r=await get(base+path);
+  assert.equal(r.status,200,'Canonical URL HTTP '+path);
+  assert.equal(r.url,base+path,'Unexpected canonical redirect '+path);
+  assert.equal(meta(r.text,'math-works-build-sha'),sha,'Canonical build SHA '+path);
+  assert.equal(meta(r.text,'robots'),'index,follow,max-image-preview:large','Canonical robots '+path);
+  assert.ok(r.text.includes('<link rel="canonical" href="'+base+path+'"'),'Canonical link '+path);
+  assert.match(r.contentType,/^text\/html\b/i,'Canonical HTML MIME '+path);
+  assert.ok(!r.mitigated,'Cloudflare challenge for canonical '+path);
+  assert.ok(!globalHeaderBlocked(r.xRobots)&&!metaRestricted(r.text),'Potential generic or ambiguous robots restriction '+path+': '+r.xRobots);
+  result.httpIndexability.push({path,status:r.status,xRobots:r.xRobots,contentType:r.contentType});
+ }}));
+ result.verified.push('All 64 canonical pages verified over HTTPS for expected SHA, robots metadata, MIME type and generic HTTP index/snippet restrictions');
+ // The public robots file may be changed by Cloudflare independently of the build.
+ // This site uses ASCII paths. Support grouped agents, wildcard paths and longest-rule
+ // precedence (Allow wins ties); do not infer verified crawler IP access from a UA probe.
+ const agents=['Googlebot','bingbot','OAI-SearchBot','Claude-SearchBot','PerplexityBot'];
+
+ result.crawlerDiagnostics=[];
+ for(const agent of agents){
+  const denied=[...expectedPaths,'/llms.txt'].filter(path=>!robotsAllows(robots.text,agent,path));
+  const evidence={agent,robotsDeniedPaths:denied,probeType:'Unverified user-agent probe, not the crawler network',probes:[]};
+  result.crawlerDiagnostics.push(evidence);
+  if(denied.length)result.warnings.push(agent+' robots.txt denies '+denied.length+' canonical pages; check Cloudflare search access policy');
+  for(const path of ['/','/two-step-equations-worksheets/','/llms.txt']){
+   try{
+    const r=await fetch(base+path,{redirect:'follow',signal:AbortSignal.timeout(15000),headers:{'User-Agent':agent+' (Math Worksheet Studio owner diagnostic)','Cache-Control':'no-cache'}});
+    const content=await r.text();
+    const ok=r.status===200&&!r.headers.get('cf-mitigated')&&(path==='/llms.txt'?content.startsWith('# Math Worksheet Studio'):meta(content,'math-works-build-sha')===sha);
+    evidence.probes.push({path,status:r.status,ok,cfMitigated:r.headers.get('cf-mitigated'),xRobots:r.headers.get('x-robots-tag')});
+    if(!ok)result.warnings.push(agent+' diagnostic UA probe did not return expected content for '+path+' (HTTP '+r.status+'); not proof of verified bot blocking');
+    if(headerRestricted(r.headers.get('x-robots-tag')||'',agent)||metaRestricted(content,agent))result.warnings.push(agent+' diagnostic response contains generic, agent-specific or ambiguous index/snippet restriction for '+path);
+   }catch(error){evidence.probes.push({path,error:String(error)});result.warnings.push(agent+' diagnostic UA probe unavailable for '+path);}
+  }
+ }
+ if(/content-signal\s*:[^\r\n]*\bsearch\s*=\s*no\b/i.test(robots.text))result.warnings.push('robots.txt contains search=no Content-Signal; inspect Cloudflare managed settings and scope');
+ result.verified.push('Observed public robots rules and diagnostic HTTP responses for five search crawler user agents; see warnings (not verified bot IP traffic)');
+ try{
+  const alias=await get('https://math-works.pages.dev/');
+  if(alias.url!==base+'/'&&alias.status===200){
+   if(meta(alias.text,'robots').includes('noindex'))result.verified.push('Pages alias is noindex');
+   else if(alias.text.includes('<link rel="canonical" href="'+base+'/"'))result.warnings.push('Pages alias remains reachable; main-domain canonical present, permanent redirect not verified');
+   else result.warnings.push('Pages alias lacks a verified canonical or noindex');
+  }else if(alias.url===base+'/')result.verified.push('Pages alias resolves to custom domain (redirect permanence not checked)');
+  else result.warnings.push('Pages alias response HTTP '+alias.status);
+ }catch(error){result.warnings.push('Pages alias unavailable: '+String(error));}
+ console.log('R115 discovery audit: '+result.httpIndexability.length+' canonical HTTP checks, 65 Markdown links and '+result.crawlerDiagnostics.length+' crawler diagnostics; warnings='+result.warnings.length);
+ for(const warning of result.warnings)console.warn(warning);
+
  for(const [source,target] of [['/algebra-general-worksheets','/algebra/'],['/algebra-general-worksheets/','/algebra/'],['/geometry-general-worksheets','/geometry/'],['/geometry-general-worksheets/','/geometry/']]){
   const rr=await fetch(base+source,{redirect:'manual',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
   assert.equal(rr.status,301,'Legacy redirect '+source);
@@ -86,7 +155,7 @@ async function verify(){
  try{const www=await get('https://www.mathworksheetstudio.com/');
   if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
  }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
+ result.status=result.warnings.length?'PASS_WITH_WARNINGS':'PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
 }
 try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
 finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}

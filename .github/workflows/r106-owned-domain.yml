@@ -3,9 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/pages/contact.astro'
-      - 'src/pages/privacy.astro'
+      - 'src/pages/**'
+      - 'src/components/**'
+      - 'src/lib/**'
+      - 'src/data/**'
       - 'public/robots.txt'
+      - 'public/llms.txt'
+      - 'public/_redirects'
+      - 'public/_headers'
+      - 'astro.config.mjs'
       - 'scripts/qa-r106-owned-domain.mjs'
       - '.github/workflows/r106-owned-domain.yml'
   workflow_dispatch:
@@ -14,13 +20,13 @@ permissions:
 jobs:
   verify-real-purchased-domain:
     runs-on: ubuntu-latest
-    timeout-minutes: 17
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.4'
-      - name: Verify exact live custom-domain SHA, all 55 paths, email and explicit noindex
+      - name: Verify live SHA, 64 canonical pages, sitemap, Markdown and AI search diagnostics
         run: node scripts/qa-r106-owned-domain.mjs
       - name: Archive observed live evidence
         if: always()

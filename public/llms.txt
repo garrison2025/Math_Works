@@ -47,6 +47,40 @@ Math Worksheet Studio provides focused mathematics practice tools, printable wor
 - [Two-digit multiplication worksheets](https://mathworksheetstudio.com/two-digit-multiplication-worksheets/): Practice two-digit multiplication with aligned written work.
 - [Order of operations worksheets](https://mathworksheetstudio.com/order-of-operations-worksheets/): Apply grouping symbols and operation precedence.
 
+## Additional worksheet tools
+
+- [Integer Operations Worksheets](https://mathworksheetstudio.com/integer-operations-worksheets/): Practice adding, subtracting, multiplying and dividing positive and negative integers. Print reproducible questions and matching answer keys.
+- [Inequalities Worksheets](https://mathworksheetstudio.com/inequalities-worksheets/): Solve one-step and two-step inequalities, including negative coefficients that reverse the sign. Print number-line diagrams and checked answers.
+- [2-Digit by 1-Digit Multiplication Worksheets](https://mathworksheetstudio.com/two-digit-by-one-digit-multiplication-worksheets/): Practice two-digit by one-digit multiplication with aligned vertical calculations, regrouping choices and matching printable answer sheets.
+- [Complementary and Supplementary Angles Worksheets](https://mathworksheetstudio.com/complementary-supplementary-angles-worksheets/): Find missing angles from 90° complementary and 180° supplementary relationships. Generate labeled practice diagrams and a separate answer key.
+- [Scatter Plot Worksheets](https://mathworksheetstudio.com/scatter-plot-worksheets/): Practice plotting ordered pairs or identifying positive, negative and unclear trends. Print six-point scatter graph exercises and answer keys.
+- [Area Worksheets](https://mathworksheetstudio.com/area-worksheets/): Practice finding area from rectangular and square dimensions, then choose specialist triangle, trapezoid or parallelogram tools for other shapes.
+- [Area of Parallelograms Worksheets](https://mathworksheetstudio.com/area-of-parallelograms-worksheets/): Calculate parallelogram area from base and perpendicular height or find a missing height. Print diagrams that distinguish height from slanted sides.
+- [Triangle Angle Sum Worksheets](https://mathworksheetstudio.com/triangle-angle-sum-worksheets/): Find unknown triangle interior angles using their 180° total. Generate labeled diagrams with exact solutions and separate printable answer keys.
+- [Area of Trapezoids Worksheets](https://mathworksheetstudio.com/area-of-trapezoids-worksheets/): Find trapezoid area from two parallel bases and perpendicular height, or reverse the formula to solve a missing measurement.
+- [3-Digit by 2-Digit Multiplication Worksheets](https://mathworksheetstudio.com/three-digit-by-two-digit-multiplication-worksheets/): Practice three-digit by two-digit multiplication with place-value columns and partial products. Generate printable questions and checked answers.
+- [Domain and Range Worksheets](https://mathworksheetstudio.com/domain-range-worksheets/): Identify domain, range and input-output relations from finite ordered pairs. Print focused function practice with matching answer keys.
+- [Angle Classification Worksheets](https://mathworksheetstudio.com/angle-worksheets/): Classify acute, right and obtuse angles from labeled vector drawings. Generate fresh angle practice with separate printable answers.
+- [Vertical Angles Worksheets](https://mathworksheetstudio.com/vertical-angles-worksheets/): Use equal vertical angles and supplementary adjacent angles to solve intersecting-line diagrams. Print labeled questions and checked answers.
+- [Mean Absolute Deviation Worksheets](https://mathworksheetstudio.com/mean-absolute-deviation-worksheets/): Calculate the mean absolute deviation of small data sets using exact arithmetic. Generate new exercises and matching answer keys.
+- [Addition Worksheets](https://mathworksheetstudio.com/addition-worksheets/): Practice whole-number addition with regrouping settings. An optional decimal column panel prints aligned tenths and hundredths with worked steps.
+- [Place Value Worksheets](https://mathworksheetstudio.com/place-value-worksheets/): Build whole-number place value exercises, identify digit values and write expanded forms. Print new questions and answer keys.
+- [Division Worksheets](https://mathworksheetstudio.com/division-worksheets/): Create division fact worksheets and matching keys. Additional panels cover exact decimal division and contextual division stories with remainders.
+- [Evaluating Functions Worksheets](https://mathworksheetstudio.com/functions-worksheets/): Evaluate function rules from inputs or solve backward from outputs. Generate exact linear function practice with matching printable answers.
+- [Multiplying Fractions Worksheets](https://mathworksheetstudio.com/multiplying-fractions-worksheets/): Multiply fraction numerators and denominators and simplify exact results. Print focused multiplication problems and a separate answer key.
+- [Slope from Two Points Worksheets](https://mathworksheetstudio.com/slope-worksheets/): Compute rise over run between coordinate pairs, including zero and undefined slopes. Print reproducible practice and worked answers.
+- [Decimal Place Value Worksheets](https://mathworksheetstudio.com/decimal-place-value-worksheets/): Read, identify and compare decimal places using exact digit positions. Generate decimal place-value exercises and answer keys.
+- [Number Line Worksheets](https://mathworksheetstudio.com/number-line-worksheets/): Practice positions and comparisons on number lines. Optional fraction packs identify or plot exact points on 0–1 and 0–2 grids.
+- [Lines, Rays and Line Segments Worksheets](https://mathworksheetstudio.com/lines-rays-segments-worksheets/): Identify lines, rays and line segments from vector drawings with correctly marked endpoints and directions. Print questions and answers.
+- [Scientific Notation Worksheets](https://mathworksheetstudio.com/scientific-notation-worksheets/): Convert between ordinary numbers and scientific notation with exact powers of ten. Generate printable exercises and matching solutions.
+- [Greatest Common Factor Worksheets](https://mathworksheetstudio.com/gcf-worksheets/): Find greatest common factors using integer divisibility. Print reproducible GCF questions and matching checked answer keys.
+- [Systems of Equations Worksheets](https://mathworksheetstudio.com/systems-equations-worksheets/): Solve and classify linear systems in two variables using exact values. Create new practice equations and matching answer keys.
+- [Coordinate Plane Worksheets](https://mathworksheetstudio.com/coordinate-plane-worksheets/): Plot and identify ordered pairs in all four coordinate quadrants. Print labeled graph practice and matching solutions.
+- [Function Tables Worksheets](https://mathworksheetstudio.com/function-tables-worksheets/): Fill missing values in input-output tables using a known function rule. Generate new printable tables and exact answer keys.
+- [Number Recognition Worksheets](https://mathworksheetstudio.com/number-recognition-worksheets/): Match visible object counts to numerals and practise recognizing whole numbers. Print new exercises and matching teacher keys.
+- [Percentage Worksheets](https://mathworksheetstudio.com/percentages-worksheets/): Convert fractions and percentages or find a percentage of an amount. Print fresh practice problems and exact answer keys.
+- [Graphing Linear Equations Worksheets](https://mathworksheetstudio.com/linear-equations-worksheets/): Evaluate and graph linear rules using slope and intercept form. Print coordinate diagrams and verified matching answer sheets.
+
 ## How to interpret the resources
 
 - The site has 51 core topic generators, plus separate original mixed-skill and word-problem tools.
