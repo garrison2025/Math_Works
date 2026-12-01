@@ -1,5 +1,6 @@
 /** R109 actual owned-domain read-only release gate; checks 64 canonical URLs and legacy 301s. */
 import assert from 'node:assert/strict';
+import {robotsAllows,globalHeaderBlocked} from './r115-crawler-rules.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const sha=process.env.GITHUB_SHA;
 assert.match(sha,/^[0-9a-f]{40}$/,'Pin the expected main commit SHA');
@@ -94,7 +95,7 @@ async function verify(){
  result.verified.push('Live plain-text llms.txt: 64 canonical site links plus the source repository');
  const blocking=/\b(?:noindex|nosnippet|none)\b|max-snippet\s*:\s*0\b/i;
  // Generic HTTP directives are checked independently of any agent-specific directives.
- const globalHeaderBlocked=value=>value.split(',').some(part=>!part.includes(':')?blocking.test(part):/^\s*max-snippet\s*:\s*0\b/i.test(part));
+
  let k=0;
  result.httpIndexability=[];
  await Promise.all(Array.from({length:4},async()=>{while(k<expectedPaths.length){
@@ -113,38 +114,11 @@ async function verify(){
  // The public robots file may be changed by Cloudflare independently of the build.
  // This site uses ASCII paths. Support grouped agents, wildcard paths and longest-rule
  // precedence (Allow wins ties); do not infer verified crawler IP access from a UA probe.
- function robotsAllows(body,agent,path){
-  const groups=[];let g=null;
-  for(const raw of body.split(/\r?\n/)){
-   const line=raw.split('#')[0].trim(),m=line.match(/^([^:]+):\s*(.*)$/);
-   if(!m)continue;
-   const key=m[1].trim().toLowerCase(),value=m[2].trim();
-   if(key==='user-agent'){
-    if(!g||g.rules.length){g={agents:[],rules:[]};groups.push(g);}
-    g.agents.push(value.toLowerCase());
-   }else if(g&&(key==='allow'||key==='disallow'))g.rules.push({allow:key==='allow',pattern:value});
-  }
-  const token=agent.toLowerCase();
-  const exact=groups.filter(g=>g.agents.includes(token));
-  const selected=exact.length?exact:groups.filter(g=>g.agents.includes('*'));
-  function matchesPath(pattern){
-   if(!pattern)return false;
-   const end=pattern.endsWith('$');
-   const raw=end?pattern.slice(0,-1):pattern;
-   const escaped=raw.split('*').map(p=>p.replace(/[.*+?^$(){}|[\]\\]/g,m=>'\\'+m)).join('.*');
-   return new RegExp('^'+escaped+(end?'$':'')).test(path);
-  }
-  const matches=selected.flatMap(g=>g.rules).filter(r=>matchesPath(r.pattern));
-  matches.sort((a,b)=>b.pattern.replace(/[*$]/g,'').length-a.pattern.replace(/[*$]/g,'').length||Number(b.allow)-Number(a.allow));
-  return matches[0]?.allow??true;
- }
  const agents=['Googlebot','bingbot','OAI-SearchBot','Claude-SearchBot','PerplexityBot'];
- assert.equal(robotsAllows('User-agent: *\nDisallow: /\nUser-agent: OAI-SearchBot\nAllow: /','OAI-SearchBot','/'),true);
- assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public$','Googlebot','/private/public'),true);
- assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public$','Googlebot','/private/public/'),false);
+
  result.crawlerDiagnostics=[];
  for(const agent of agents){
-  const denied=expectedPaths.filter(path=>!robotsAllows(robots.text,agent,path));
+  const denied=[...expectedPaths,'/llms.txt'].filter(path=>!robotsAllows(robots.text,agent,path));
   const evidence={agent,robotsDeniedPaths:denied,probeType:'Unverified user-agent probe, not the crawler network',probes:[]};
   result.crawlerDiagnostics.push(evidence);
   if(denied.length)result.warnings.push(agent+' robots.txt denies '+denied.length+' canonical pages; check Cloudflare search access policy');
@@ -182,7 +156,7 @@ async function verify(){
  try{const www=await get('https://www.mathworksheetstudio.com/');
   if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
  }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
+ result.status=result.warnings.length?'PASS_WITH_WARNINGS':'PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
 }
 try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
 finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}
