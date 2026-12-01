@@ -23,6 +23,10 @@ on:
       - 'src/components/SkillComparison.astro'
       - 'src/pages/**'
       - 'src/components/Layout.astro'
+      - 'src/components/SocialBar.astro'
+      - 'src/lib/social-bar.mjs'
+      - 'tests/social-bar.test.mjs'
+      - 'scripts/qa-social-bar-built.mjs'
       - 'src/pages/sitemap.xml.ts'
       - 'astro.config.mjs'
       - 'public/robots.txt'
@@ -60,6 +64,10 @@ on:
       - 'tests/r109-seo-consolidation.test.mjs'
       - 'src/lib/publication.ts'
       - 'src/components/Layout.astro'
+      - 'src/components/SocialBar.astro'
+      - 'src/lib/social-bar.mjs'
+      - 'tests/social-bar.test.mjs'
+      - 'scripts/qa-social-bar-built.mjs'
       - 'src/pages/sitemap.xml.ts'
       - 'astro.config.mjs'
       - 'public/robots.txt'
@@ -97,6 +105,10 @@ jobs:
           PUBLIC_INDEXABLE: 'false'
           PUBLIC_SITE_URL: https://math-works.pages.dev
         run: npm run build
+      - name: Verify advertising off by default and scope policy
+        run: |
+          node --test tests/social-bar.test.mjs
+          node scripts/qa-social-bar-built.mjs
       - name: Inspect all 64 HTML pages, 64 canonical sitemap URLs, OG and topic-specific metadata
         run: node scripts/qa-r107-index-built.mjs
       - name: Audit all 64 pages for broken internal links, fragments and orphan pages
