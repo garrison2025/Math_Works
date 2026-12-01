@@ -70,6 +70,7 @@ assert.deepEqual([...allUrls].sort(),[...linkedUrls].sort(),'No bare or unrecogn
 assert.equal(new Set(linkedUrls).size,linkedUrls.length,'llms.txt links must be unique');
 
 const approvedPaths=new Set(published);
+assert.deepEqual(new Set(linkedUrls.filter(href=>href.startsWith(origin+'/'))),new Set(published.map(path=>origin+path)),'Every approved canonical URL must appear exactly once as a Markdown link');
 for(const [,label,href] of markdownLinks){
  assert.ok(label.trim().length>0,'Every llms.txt link needs a descriptive label');
  const url=new URL(href);
@@ -86,4 +87,4 @@ for(const slug of Object.keys(GEO_GUIDES)){
 assert.ok(linkedUrls.includes(origin+'/worksheets/'),'Worksheet directory must be a Markdown link');
 assert.ok(linkedUrls.includes(origin+'/about/'),'About and accuracy policy must be a Markdown link');
 assert.ok(!/we are ranked|guaranteed to be cited|certified teacher approved/i.test(llms));
-console.log('R112 AUDIT PASS: 64 approved canonical URLs; llms.txt has H1, Markdown sections, 30+ unique HTTPS Markdown links, all 20 GEO guides linked, no bare URLs, and no unsupported authority or citation claims.');
+console.log('R112 AUDIT PASS: 64 approved canonical URLs; llms.txt has H1, Markdown sections, 64 unique canonical site links and the source repository, all 20 GEO guides linked, no bare URLs, and no unsupported authority or citation claims.');
