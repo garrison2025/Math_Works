@@ -127,70 +127,21 @@ async function verify(){
   const token=agent.toLowerCase();
   const exact=groups.filter(g=>g.agents.includes(token));
   const selected=exact.length?exact:groups.filter(g=>g.agents.includes('*'));
-  const matches=selected.flatMap(g=>g.rules).filter(r=>r.pattern&&new RegExp('^'+r.pattern.split('*').map((p,i,arr)=>p.replace(/[.+?^{}()|[\]\\]/g,'\\ assert.match(robots.text,/Sitemap: https:\/\/mathworksheetstudio\.com\/sitemap\.xml/);').replace(/\$/,i===arr.length-1?'
- for(const [source,target] of [['/algebra-general-worksheets','/algebra/'],['/algebra-general-worksheets/','/algebra/'],['/geometry-general-worksheets','/geometry/'],['/geometry-general-worksheets/','/geometry/']]){
-  const rr=await fetch(base+source,{redirect:'manual',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
-  assert.equal(rr.status,301,'Legacy redirect '+source);
-  assert.equal(new URL(rr.headers.get('location')||'',base).pathname,target,'Redirect destination '+source);
- }
- result.verified.push('Contact email, 64 canonical sitemap URLs, four 301 subject URL variants and category/grade publication');
- try{const www=await get('https://www.mathworksheetstudio.com/');
-  if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
- }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
-}
-try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
-finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}
-:'\\
- for(const [source,target] of [['/algebra-general-worksheets','/algebra/'],['/algebra-general-worksheets/','/algebra/'],['/geometry-general-worksheets','/geometry/'],['/geometry-general-worksheets/','/geometry/']]){
-  const rr=await fetch(base+source,{redirect:'manual',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
-  assert.equal(rr.status,301,'Legacy redirect '+source);
-  assert.equal(new URL(rr.headers.get('location')||'',base).pathname,target,'Redirect destination '+source);
- }
- result.verified.push('Contact email, 64 canonical sitemap URLs, four 301 subject URL variants and category/grade publication');
- try{const www=await get('https://www.mathworksheetstudio.com/');
-  if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
- }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
-}
-try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
-finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}
-)).join('.*')).test(path));
+  function matchesPath(pattern){
+   if(!pattern)return false;
+   const end=pattern.endsWith('$');
+   const raw=end?pattern.slice(0,-1):pattern;
+   const escaped=raw.split('*').map(p=>p.replace(/[.*+?^$(){}|[\]\\]/g,m=>'\\'+m)).join('.*');
+   return new RegExp('^'+escaped+(end?'$':'')).test(path);
+  }
+  const matches=selected.flatMap(g=>g.rules).filter(r=>matchesPath(r.pattern));
   matches.sort((a,b)=>b.pattern.replace(/[*$]/g,'').length-a.pattern.replace(/[*$]/g,'').length||Number(b.allow)-Number(a.allow));
   return matches[0]?.allow??true;
  }
  const agents=['Googlebot','bingbot','OAI-SearchBot','Claude-SearchBot','PerplexityBot'];
  assert.equal(robotsAllows('User-agent: *\nDisallow: /\nUser-agent: OAI-SearchBot\nAllow: /','OAI-SearchBot','/'),true);
- assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public
- for(const [source,target] of [['/algebra-general-worksheets','/algebra/'],['/algebra-general-worksheets/','/algebra/'],['/geometry-general-worksheets','/geometry/'],['/geometry-general-worksheets/','/geometry/']]){
-  const rr=await fetch(base+source,{redirect:'manual',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
-  assert.equal(rr.status,301,'Legacy redirect '+source);
-  assert.equal(new URL(rr.headers.get('location')||'',base).pathname,target,'Redirect destination '+source);
- }
- result.verified.push('Contact email, 64 canonical sitemap URLs, four 301 subject URL variants and category/grade publication');
- try{const www=await get('https://www.mathworksheetstudio.com/');
-  if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
- }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
-}
-try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
-finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}
-,'Googlebot','/private/public'),true);
- assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public
- for(const [source,target] of [['/algebra-general-worksheets','/algebra/'],['/algebra-general-worksheets/','/algebra/'],['/geometry-general-worksheets','/geometry/'],['/geometry-general-worksheets/','/geometry/']]){
-  const rr=await fetch(base+source,{redirect:'manual',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
-  assert.equal(rr.status,301,'Legacy redirect '+source);
-  assert.equal(new URL(rr.headers.get('location')||'',base).pathname,target,'Redirect destination '+source);
- }
- result.verified.push('Contact email, 64 canonical sitemap URLs, four 301 subject URL variants and category/grade publication');
- try{const www=await get('https://www.mathworksheetstudio.com/');
-  if(www.url!==base+'/')result.warnings.push('www apex 301 not independently verified: '+www.url);
- }catch(e){result.warnings.push('www is not yet verified or routable: '+String(e).slice(0,120));}
- result.status='PASS';console.log('R109 LIVE SEO SUCCESS: 64 canonical URLs, 2 legacy subject 301s, 51 core topics and 5 enriched subject directories');
-}
-try{await verify()}catch(error){result.status='FAIL';result.errors=[String(error?.stack||error)];console.error(error);process.exitCode=1;}
-finally{writeFileSync(out+'/evidence.json',JSON.stringify(result,null,2)+'\n');}
-,'Googlebot','/private/public/'),false);
+ assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public$','Googlebot','/private/public'),true);
+ assert.equal(robotsAllows('User-agent: *\nDisallow: /private*\nAllow: /private/public$','Googlebot','/private/public/'),false);
  result.crawlerDiagnostics=[];
  for(const agent of agents){
   const denied=expectedPaths.filter(path=>!robotsAllows(robots.text,agent,path));
