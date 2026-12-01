@@ -24,16 +24,31 @@ export function robotsAllows(body,agent,path){
   return matches[0]?.allow??true;
  }
 
-// X-Robots-Tag can carry multiple generic or user-agent-specific directives.
-// Only generic restrictions fail the baseline; bot-specific restrictions are reported by probes.
-export function globalHeaderBlocked(value){
- const blocking=/\b(?:noindex|nosnippet|none)\b|max-snippet\s*:\s*0\b/i;
- let scoped=false;
+// Fetch combines repeated headers and loses their original boundaries.
+// An unqualified restrictive directive after a scoped one may belong to a
+// separate generic header. Treat that ambiguity conservatively, never as a pass.
+export function indexRestricted(value){
+ return /\b(?:noindex|nosnippet|none)\b|max-snippet\s*:\s*0\b/i.test(value);
+}
+export function headerRestricted(value,agent=''){
  for(const raw of value.split(',')){
   const part=raw.trim();
-  const prefix=part.match(/^([a-z][a-z0-9_-]*)\s*:/i)?.[1]?.toLowerCase();
-  if(prefix&&!['max-snippet','max-image-preview','max-video-preview','unavailable_after'].includes(prefix)){scoped=true;continue;}
-  if(!scoped&&blocking.test(part))return true;
+  const prefix=part.match(/^([a-z][a-z0-9_-]*)\s*:/i);
+  const scoped=prefix&&!['max-snippet','max-image-preview','max-video-preview','unavailable_after'].includes(prefix[1].toLowerCase());
+  if(scoped){
+   if(agent&&prefix[1].toLowerCase()===agent.toLowerCase()&&indexRestricted(part.slice(prefix[0].length)))return true;
+  }else if(indexRestricted(part))return true;
+ }
+ return false;
+}
+export const globalHeaderBlocked=value=>headerRestricted(value);
+// Check all generic and named robot meta tags; an additional CDN-injected tag
+// may restrict the response even if the first build-generated tag allows it.
+export function metaRestricted(html,agent){
+ for(const [tag] of html.matchAll(/<meta\b[^>]*>/gi)){
+  const attrs=new Map([...tag.matchAll(/\b([a-z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/gi)].map(m=>[m[1].toLowerCase(),m[2]??m[3]??m[4]]));
+  const name=(attrs.get('name')||'').toLowerCase();
+  if((name==='robots'||(agent&&name===agent.toLowerCase()))&&indexRestricted(attrs.get('content')||''))return true;
  }
  return false;
 }

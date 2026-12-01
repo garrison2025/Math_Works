@@ -1,6 +1,6 @@
 /** R109 actual owned-domain read-only release gate; checks 64 canonical URLs and legacy 301s. */
 import assert from 'node:assert/strict';
-import {robotsAllows,globalHeaderBlocked} from './r115-crawler-rules.mjs';
+import {robotsAllows,globalHeaderBlocked,headerRestricted,metaRestricted} from './r115-crawler-rules.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const sha=process.env.GITHUB_SHA;
 assert.match(sha,/^[0-9a-f]{40}$/,'Pin the expected main commit SHA');
@@ -93,7 +93,6 @@ async function verify(){
  assert.equal(new Set(llmsLinks).size,65);
  assert.deepEqual(new Set(llmsLinks.filter(u=>u.startsWith(base+'/'))),new Set(sitemapUrls),'Live llms.txt and sitemap coverage');
  result.verified.push('Live plain-text llms.txt: 64 canonical site links plus the source repository');
- const blocking=/\b(?:noindex|nosnippet|none)\b|max-snippet\s*:\s*0\b/i;
  // Generic HTTP directives are checked independently of any agent-specific directives.
 
  let k=0;
@@ -107,7 +106,7 @@ async function verify(){
   assert.ok(r.text.includes('<link rel="canonical" href="'+base+path+'"'),'Canonical link '+path);
   assert.match(r.contentType,/^text\/html\b/i,'Canonical HTML MIME '+path);
   assert.ok(!r.mitigated,'Cloudflare challenge for canonical '+path);
-  assert.ok(!globalHeaderBlocked(r.xRobots),'Potential restrictive X-Robots-Tag '+path+': '+r.xRobots);
+  assert.ok(!globalHeaderBlocked(r.xRobots)&&!metaRestricted(r.text),'Potential generic or ambiguous robots restriction '+path+': '+r.xRobots);
   result.httpIndexability.push({path,status:r.status,xRobots:r.xRobots,contentType:r.contentType});
  }}));
  result.verified.push('All 64 canonical pages verified over HTTPS for expected SHA, robots metadata, MIME type and generic HTTP index/snippet restrictions');
@@ -129,7 +128,7 @@ async function verify(){
     const ok=r.status===200&&!r.headers.get('cf-mitigated')&&(path==='/llms.txt'?content.startsWith('# Math Worksheet Studio'):meta(content,'math-works-build-sha')===sha);
     evidence.probes.push({path,status:r.status,ok,cfMitigated:r.headers.get('cf-mitigated'),xRobots:r.headers.get('x-robots-tag')});
     if(!ok)result.warnings.push(agent+' diagnostic UA probe did not return expected content for '+path+' (HTTP '+r.status+'); not proof of verified bot blocking');
-    if(blocking.test(r.headers.get('x-robots-tag')||'')||blocking.test(meta(content,agent.toLowerCase())))result.warnings.push(agent+' diagnostic response contains potential index/snippet restriction for '+path);
+    if(headerRestricted(r.headers.get('x-robots-tag')||'',agent)||metaRestricted(content,agent))result.warnings.push(agent+' diagnostic response contains generic, agent-specific or ambiguous index/snippet restriction for '+path);
    }catch(error){evidence.probes.push({path,error:String(error)});result.warnings.push(agent+' diagnostic UA probe unavailable for '+path);}
   }
  }
