@@ -1,4 +1,4 @@
-/** Production enables the optional adult-consent entry point without any
+/** Production enables the automatic Social Bar loader without any
  * custom Cloudflare environment variable. Never enable preview or tool pages.
  * Change the source switch to false to disable in a subsequent deployment. */
 export const SOCIAL_BAR_ENABLED=true;

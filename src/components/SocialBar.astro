@@ -1,65 +1,19 @@
 ---
 import {SOCIAL_BAR_URL} from '../lib/social-bar.mjs';
 ---
-<aside id="social-bar-choice" class="social-bar-choice" data-ad-src={SOCIAL_BAR_URL} aria-labelledby="social-bar-title" hidden>
- <h2 id="social-bar-title">Optional advertising</h2>
- <p>Free worksheets are available regardless of your choice. On this page, optional ads may use third-party cookies and device information. <a href="/privacy/">Privacy details</a>.</p>
- <fieldset id="social-bar-age"><legend>Are you 18 or older?</legend>
-  <button type="button" data-age="adult">Yes</button>
-  <button type="button" data-age="other">No / prefer not to answer</button>
- </fieldset>
- <fieldset id="social-bar-consent" hidden><legend>Allow third-party advertising on this page?</legend>
-  <button type="button" data-consent="allow">Allow advertising</button>
-  <button type="button" data-consent="deny">Continue without advertising</button>
- </fieldset>
- <p id="social-bar-message" role="status" aria-live="polite" hidden></p>
- <button type="button" id="social-bar-stop" hidden>Stop ads and reload this page</button>
-</aside>
-<style>
-.social-bar-choice{max-width:68rem;margin:1rem auto;padding:1rem 1.25rem;color:inherit;font-size:.9rem}
-.social-bar-choice h2{font-size:1rem;margin:0 0 .4rem}
-.social-bar-choice fieldset{border:0;padding:0;margin:.75rem 0}
-.social-bar-choice button{padding:.5rem .8rem;margin:.3rem .5rem .3rem 0;cursor:pointer}
-.social-bar-choice [hidden],.social-bar-choice[hidden]{display:none!important}
-@media print{.social-bar-choice{display:none!important}}
-</style>
-<script is:inline>
+<script is:inline id="social-bar-loader" data-ad-src={SOCIAL_BAR_URL} data-cfasync="false">
 (() => {
- const panel=document.getElementById('social-bar-choice');
- // Only the purchased HTTPS domain may execute the third-party script.
- if(!panel||location.origin!=='https://mathworksheetstudio.com'||location.search||location.hash)return;
- const age=document.getElementById('social-bar-age');
- const consent=document.getElementById('social-bar-consent');
- const message=document.getElementById('social-bar-message');
- const stop=document.getElementById('social-bar-stop');
- const showMessage=text=>{message.textContent=text;message.hidden=false;};
- let adult=false, loaded=false;
- panel.hidden=false;
- age.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-age]');
-  if(!button||age.hidden)return;
-  adult=button.dataset.age==='adult';
-  age.hidden=true;
-  if(adult)consent.hidden=false;
-  else showMessage('Continue using the site without advertising.');
- });
- consent.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-consent]');
-  if(!button||consent.hidden||!adult||loaded)return;
-  consent.hidden=true;
-  if(button.dataset.consent!=='allow'){showMessage('Advertising remains off.');return;}
-  if(matchMedia('print').matches){showMessage('Advertising remains off while printing.');return;}
-  loaded=true;
-  // The exact publisher-supplied script is appended directly before </body>
-  // only after adult selection and a separate voluntary choice.
-  const ad=document.createElement('script');
-  ad.setAttribute('data-cfasync','false');
-  ad.src=panel.dataset.adSrc;
-  ad.onerror=()=>showMessage('Advertising could not be loaded. Worksheets remain available.');
-  document.body.appendChild(ad);
-  showMessage('Optional advertising enabled on this page.');
-  stop.hidden=false;
- });
- stop.addEventListener('click',()=>location.reload());
+ const loader=document.currentScript;
+ if(!loader||location.origin!=='https://mathworksheetstudio.com')return;
+ if(location.pathname!=='/'&&location.pathname!=='/worksheets/')return;
+ // Preserve the ad-free path for shared/parameterized links and privacy signals.
+ if(location.search||location.hash||navigator.globalPrivacyControl===true||matchMedia('print').matches)return;
+ if(document.getElementById('adsterra-social-bar'))return;
+ const ad=document.createElement('script');
+ ad.id='adsterra-social-bar';
+ ad.setAttribute('data-cfasync','false');
+ ad.src=loader.dataset.adSrc;
+ // No visitor click is required. Append once at the end of the body.
+ document.body.appendChild(ad);
 })();
 </script>
