@@ -123,7 +123,7 @@ jobs:
         run: node --experimental-strip-types scripts/qa-r112-audit-built.mjs
       - name: Record reproducible mobile Chrome FCP/LCP/CLS lab metrics (not CrUX)
         run: node scripts/qa-r108-lab-speed.mjs
-      - name: Verify adult opt-in with a mocked provider
+      - name: Verify automatic Social Bar loading and excluded cases with a mocked provider
         run: node scripts/qa-social-bar-browser.mjs
       - name: Build preview and verify no advertising integration
         env:

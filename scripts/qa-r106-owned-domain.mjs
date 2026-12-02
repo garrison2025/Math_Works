@@ -107,8 +107,16 @@ async function verify(){
   assert.match(r.contentType,/^text\/html\b/i,'Canonical HTML MIME '+path);
   assert.ok(!r.mitigated,'Cloudflare challenge for canonical '+path);
   assert.ok(!globalHeaderBlocked(r.xRobots)&&!metaRestricted(r.text),'Potential generic or ambiguous robots restriction '+path+': '+r.xRobots);
+  const adEntry=path==='/'||path==='/worksheets/';
+  assert.equal(r.text.includes('id="social-bar-loader"'),adEntry,'Live ad loader scope '+path);
+  if(adEntry){
+   assert.ok(r.text.includes('https://bauval.org/14/aa794104620efa1d402f5206e0ab3ac7'),'Live publisher URL '+path);
+   assert.ok(r.text.includes('document.body.appendChild(ad)'),'Live automatic loader '+path);
+   assert.ok(!r.text.includes('social-bar-choice'),'Removed click-gate '+path);
+  }
   result.httpIndexability.push({path,status:r.status,xRobots:r.xRobots,contentType:r.contentType});
  }}));
+ result.verified.push('Live Social Bar loader on two approved HTML entry pages; vendor delivery not tested');
  result.verified.push('All 64 canonical pages verified over HTTPS for expected SHA, robots metadata, MIME type and generic HTTP index/snippet restrictions');
  // The public robots file may be changed by Cloudflare independently of the build.
  // This site uses ASCII paths. Support grouped agents, wildcard paths and longest-rule

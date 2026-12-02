@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {socialBarEligible,SOCIAL_BAR_URL,SOCIAL_BAR_ENABLED} from '../src/lib/social-bar.mjs';
-test('production optional advertising needs no custom environment variable',()=>{
+test('production automatic advertising needs no custom environment variable',()=>{
  assert.equal(SOCIAL_BAR_ENABLED,true);
  for(const p of ['/','/worksheets/'])assert.equal(socialBarEligible('main',p),true);
  for(const b of ['preview','local-preview','feat/adsterra-social-bar',''])assert.equal(socialBarEligible(b,'/'),false);
