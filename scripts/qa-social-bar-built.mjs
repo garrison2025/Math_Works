@@ -10,7 +10,7 @@ for(const file of scan('dist')){
  const intended=approved&&['dist/index.html','dist/worksheets/index.html'].includes(file);
  assert.equal(html.includes(SOCIAL_BAR_URL),intended,'Ad URL exposure: '+file);
  assert.equal(html.includes('id="social-bar-loader"'),intended,'Ad loader: '+file);
- assert.ok(!/<script\b[^>]*\bsrc=["']https:\/\/bauval\.org/i.test(html),'No unguarded static ad request: '+file);
+ assert.ok(!/<script\b[^>]*\ssrc\s*=\s*["']https:\/\/bauval\.org/i.test(html),'No unguarded static ad request: '+file);
  if(intended){count++;assert.ok(html.includes('data-cfasync'));assert.ok(html.includes('document.body.appendChild(ad)'));assert.ok(html.includes('navigator.globalPrivacyControl'));assert.ok(!html.includes('social-bar-choice'));}
 }
 assert.equal(count,approved?2:0);
