@@ -6,8 +6,8 @@ import {SOCIAL_BAR_URL} from '../lib/social-bar.mjs';
  const loader=document.currentScript;
  if(!loader||location.origin!=='https://mathworksheetstudio.com')return;
  if(location.pathname!=='/'&&location.pathname!=='/worksheets/')return;
- // Preserve the ad-free path for shared/parameterized links and privacy signals.
- if(location.search||location.hash||navigator.globalPrivacyControl===true||matchMedia('print').matches)return;
+ // Keep explicit ad-free/parameterized links, unknown share fragments and privacy signals protected. Ordinary in-page navigation is not a reason to suppress the tag.
+ if(location.search||(location.hash&&!['#how-it-works','#main-content'].includes(location.hash))||navigator.globalPrivacyControl===true||matchMedia('print').matches)return;
  if(document.getElementById('adsterra-social-bar'))return;
  const ad=document.createElement('script');
  ad.id='adsterra-social-bar';

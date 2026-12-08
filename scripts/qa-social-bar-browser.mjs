@@ -10,11 +10,11 @@ const chrome=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-c
 assert.ok(chrome,'Chrome executable required');
 const browser=await chromium.launch({headless:true,executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
- for(const mode of ['home','directory','print','query','hash','gpc','preview','tool']){
+ for(const mode of ['home','directory','print','query','hash','main-anchor','shared-hash','gpc','preview','tool']){
   const context=await browser.newContext({viewport:{width:390,height:844}});
   let adRequests=0;
   const base='https://mathworksheetstudio.com';
-  const url=mode==='preview'?'https://preview.math-works.pages.dev/':mode==='query'?base+'/?ads=off':mode==='hash'?base+'/#how-it-works':mode==='directory'?base+'/worksheets/':mode==='tool'?base+'/two-step-equations-worksheets/':base+'/';
+  const url=mode==='preview'?'https://preview.math-works.pages.dev/':mode==='query'?base+'/?ads=off':mode==='hash'?base+'/#how-it-works':mode==='main-anchor'?base+'/#main-content':mode==='shared-hash'?base+'/#shared-data':mode==='directory'?base+'/worksheets/':mode==='tool'?base+'/two-step-equations-worksheets/':base+'/';
   const html=mode==='directory'?directory:mode==='tool'?tool:home;
   await context.route('**/*',async route=>{
    if(route.request().url()===SOCIAL_BAR_URL){
@@ -27,7 +27,7 @@ try{
   if(mode==='print')await page.emulateMedia({media:'print'});
   if(mode==='gpc')await page.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true,configurable:true}));
   await page.goto(url,{waitUntil:'load'});
-  if(mode==='home'||mode==='directory'){
+  if(['home','directory','hash','main-anchor'].includes(mode)){
    await page.waitForFunction(()=>window.__mockSocialBarLoaded===true);
    assert.equal(adRequests,1,'Exactly one automatic ad request: '+mode);
    assert.equal(await page.locator('body > script#adsterra-social-bar').getAttribute('src'),SOCIAL_BAR_URL);
